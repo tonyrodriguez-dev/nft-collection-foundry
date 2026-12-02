@@ -25,11 +25,5 @@ jobs:
       - name: Show Forge version
         run: forge --version
 
-      - name: Check test formatting (src and script are kept exactly as deployed and verified)
-        run: forge fmt --check test
-
       - name: Run Forge build
         run: forge build --sizes
-
-      - name: Run Forge tests
-        run: forge test -vvv

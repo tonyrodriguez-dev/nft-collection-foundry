@@ -2,7 +2,7 @@
 
 An ERC-721 NFT collection built with Solidity 0.8.34, OpenZeppelin v5.7.0 and [Foundry](https://book.getfoundry.sh/), deployed and verified on **Arbitrum One**. The metadata and the image live on IPFS, and the two NFTs of the collection are minted and visible on OpenSea.
 
-Built while following a Blockchain Accelerator course (tokenization module). The contract matches the course material; the 12 tests, the review and the documentation are my own work.
+Built while following a Blockchain Accelerator course (tokenization module).
 
 ## Live deployment
 
@@ -34,7 +34,6 @@ An NFT does not contain its image. The contract stores who owns each `tokenId`; 
 - Metadata JSON standard and IPFS (CIDs, Pinata): images first, then the folder
 - A Foundry deployment script: `Script`, `run()`, `vm.envUint`, `vm.startBroadcast` / `vm.stopBroadcast`
 - Deploying with `forge script --broadcast --verify`, keeping the private key in `.env`, and verifying the source on Arbiscan
-- Foundry tests: `vm.prank`, `vm.expectRevert`, `vm.expectEmit`, fuzzing, `vm.readFile` and `vm.keyExistsJson`
 
 ## Contract
 
@@ -50,30 +49,9 @@ Constructor: `(name_, symbol_, totalSupply_, baseUri_)`.
 
 `totalSupply` here is the **maximum** number of NFTs, not the number minted so far (that is `currentTokenId`).
 
-## Tests
-
-Run `forge test`: **12 pass, 0 fail**, and `BANFTCollection` has 100% line, statement, branch and function coverage.
-
-| Test | What it checks |
-| --- | --- |
-| `testConstructorStoresValues` | name, symbol, supply, base URI and counter after deployment |
-| `testFirstMintGivesTokenZeroToCaller` | the first mint is token 0 and belongs to the caller |
-| `testIdsAreAssignedInOrderToDifferentUsers` | ids 0 and 1 go to different users, counter ends at 2 |
-| `testMintEmitsEventWithTheMintedId` | `MintNFT` reports the id that was minted, not the next one |
-| `testThirdMintRevertsSoldOut` | the third mint reverts with "Sold out" |
-| `testMintToContractThatCanNotReceiveReverts` | `_safeMint` rejects a contract that cannot receive NFTs |
-| `testMintToContractThatCanReceiveWorks` | a contract implementing `onERC721Received` can receive one |
-| `testFuzzMintGoesToTheCaller` | for any normal address, the caller owns token 0 |
-| `testTokenURIEndsWithJsonExtension` | `tokenURI(0)` and `tokenURI(1)` end in `0.json` / `1.json` |
-| `testTokenURIOfNotMintedTokenReverts` | `tokenURI` of a token that does not exist reverts |
-| `testTokenURIIsEmptyWithoutBaseUri` | an empty base URI gives an empty `tokenURI` |
-| `testMetadataFilesHaveTheStandardKeys` | `uris/0.json` and `uris/1.json` contain `name`, `description`, `image` and `attributes` |
-
-I also broke the contract on purpose (four mutations: an event using `currentTokenId--`, `<=` instead of `<`, a missing `.json`, and the wrong key `atributes`) and each one makes at least one test fail.
-
 ## A mistake worth remembering
 
-My first metadata files used the key `atributes` instead of `attributes`. IPFS content is addressed by its hash, so the published folder could not be edited and the marketplaces would not show the attributes. The contract has no setter for `baseUri`, so the fix was to correct the JSON, upload the folder again (new CID) and deploy a new contract. `testMetadataFilesHaveTheStandardKeys` now guards against it.
+My first metadata files used the key `atributes` instead of `attributes`. IPFS content is addressed by its hash, so the published folder could not be edited and the marketplaces would not show the attributes. The contract has no setter for `baseUri`, so the fix was to correct the JSON, upload the folder again (new CID) and deploy a new contract.
 
 ## Design notes
 
@@ -87,8 +65,6 @@ My first metadata files used the key `atributes` instead of `attributes`. IPFS c
 git clone --recurse-submodules https://github.com/tonyrodriguez-dev/nft-collection-foundry
 cd nft-collection-foundry
 forge build
-forge test
-forge coverage
 ```
 
 ## Deploy
